@@ -1,5 +1,6 @@
 package de.morgeluk.diagrams.gui.list;
 
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
@@ -12,6 +13,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
+import de.morgeluk.diagrams.State;
 import de.morgeluk.diagrams.model.Topic;
 
 public class TopicPanel extends JPanel {
@@ -50,8 +52,36 @@ public class TopicPanel extends JPanel {
         });
         JButton removeButton = new JButton("-");
         removeButton.addActionListener((a) -> ((TopicListPanel) getParent().getParent().getParent().getParent()).removeTopicPanel(this));
+        JButton moveUpButton = new JButton("↑");
+        moveUpButton.addActionListener((l) -> {
+            int indexBefore = State.get().getTopics().indexOf(topic);
+            if (indexBefore != 0) {
+                State.get().getTopics().remove(topic);
+                State.get().getTopics().add(indexBefore - 1, topic);
+                Container parent = getParent();
+                parent.remove(this);
+                parent.add(this, indexBefore);
+                toplevelFrame.revalidate();
+                toplevelFrame.repaint();
+            }
+        });
+        JButton moveDownButton = new JButton("↓");
+        moveDownButton.addActionListener((l) -> {
+            int indexBefore = State.get().getTopics().indexOf(topic);
+            if (indexBefore != State.get().getTopics().size() - 1) {
+                State.get().getTopics().remove(topic);
+                State.get().getTopics().add(indexBefore + 1, topic);
+                Container parent = getParent();
+                parent.remove(this);
+                parent.add(this, indexBefore + 2);
+                toplevelFrame.revalidate();
+                toplevelFrame.repaint();
+            }
+        });
         bar.add(editButton);
         bar.add(removeButton);
+        bar.add(moveUpButton);
+        bar.add(moveDownButton);
 
         add(bar);
 

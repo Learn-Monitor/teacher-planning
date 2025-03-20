@@ -30,11 +30,11 @@ public class Topic {
         public String toString() {
             switch (this) {
                 case LEVEL1:
-                    return "Macher";
+                    return "Level 1";
                 case LEVEL2:
-                    return "Experte";
+                    return "Level 2";
                 case LEVEL3:
-                    return "Profi";
+                    return "Level 3";
                 default:
                     throw new IllegalStateException();
             }
