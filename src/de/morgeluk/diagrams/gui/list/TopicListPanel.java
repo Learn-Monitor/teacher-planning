@@ -7,13 +7,7 @@ import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import javax.swing.BoxLayout;
-import javax.swing.JFrame;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 
 import de.morgeluk.diagrams.model.Topic;
 
@@ -25,67 +19,79 @@ public class TopicListPanel extends JPanel {
     private final JPanel contents;
 
     public TopicListPanel(JFrame toplevelFrame, List<Topic> topics) {
+        setLayout(new BorderLayout());
         this.toplevelFrame = toplevelFrame;
         this.topics = topics;
         this.panels = new ArrayList<>();
-        topics.forEach((t) -> panels.add(new TopicPanel(toplevelFrame, t)));
 
+        topics.forEach(t -> panels.add(new TopicPanel(toplevelFrame, t)));
+
+        // Inhaltspanel mit vertikalem Layout
         contents = new JPanel();
         contents.setLayout(new BoxLayout(contents, BoxLayout.PAGE_AXIS));
         contents.add(new TopicListHeadPanel(this::addTopic));
-        panels.forEach((p) -> {
+
+        panels.forEach(p -> {
             p.setAlignmentX(CENTER_ALIGNMENT);
             contents.add(p);
         });
 
+        // ScrollPane für die Inhalte
         scrollPane = new JScrollPane(contents);
         add(scrollPane, BorderLayout.CENTER);
 
+        // Größenbeschränkung setzen
         setPreferredSize(new Dimension(400, 700));
-        setMaximumSize(new Dimension(400,700));
-        scrollPane.setPreferredSize(getPreferredSize());
+        setMaximumSize(new Dimension(400, 700));
     }
 
     private Topic createTopicFromDialog() {
         String name = JOptionPane.showInputDialog("Name:");
-        if (name != null) {
-            return new Topic(name, topics.size() + 1, 1);
-        } else {
-            throw new IllegalStateException("user pressed cancel");
+        if (name == null || name.trim().isEmpty()) {
+            return null; // Abbrechen oder leeren Namen ignorieren
         }
+        return new Topic(name.trim(), topics.size() + 1, 1);
     }
 
     private void updateRatios() {
-        topics.forEach((t) -> t.setRatio(1. / topics.size()));
+        if (!topics.isEmpty()) {
+            double ratio = 1.0 / topics.size();
+            topics.forEach(t -> t.setRatio(ratio));
+        }
     }
 
     private void addTopic(ActionEvent e) {
-        try {
-            Topic newTopic = createTopicFromDialog();
-            topics.add(newTopic);
-            
-            TopicPanel panel = new TopicPanel(toplevelFrame, newTopic);
-            panel.setAlignmentX(CENTER_ALIGNMENT);
-            panels.add(panel);
-            contents.add(panel);
-            updateRatios();
-        } catch (IllegalStateException exc) {
-            // System.out.println("cancelled creation of new topic");
-        }
+        Topic newTopic = createTopicFromDialog();
+        if (newTopic == null) return; // Falls abgebrochen wurde
+
+        topics.add(newTopic);
+        TopicPanel panel = new TopicPanel(toplevelFrame, newTopic);
+        panel.setAlignmentX(CENTER_ALIGNMENT);
+        panels.add(panel);
+        contents.add(panel);
+
+        updateRatios();
+        revalidate();
+        repaint();
     }
+
     public void removeTopicPanel(TopicPanel p) {
+        if (p == null) return;
+
         panels.remove(p);
         topics.remove(p.getTopic());
         contents.remove(p);
 
         updateRatios();
-        toplevelFrame.repaint();
+        revalidate();
+        repaint();
     }
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
     }
-    
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Themen");

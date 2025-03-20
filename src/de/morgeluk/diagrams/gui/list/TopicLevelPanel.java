@@ -1,19 +1,8 @@
 package de.morgeluk.diagrams.gui.list;
 
-import java.awt.BorderLayout;
-import java.awt.Dimension;
+import java.awt.*;
 import java.awt.event.ActionEvent;
-
-import javax.swing.DefaultListModel;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 
 import de.morgeluk.diagrams.model.Task;
 import de.morgeluk.diagrams.model.Topic;
@@ -32,27 +21,29 @@ public class TopicLevelPanel extends JPanel {
         this.topic = topic;
         this.level = level;
 
+        setLayout(new BorderLayout());
+
+        // Titel + Buttons-Leiste
+        JPanel titlePanel = new JPanel();
+        titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.LINE_AXIS));
+
         JLabel label = new JLabel(level.toString());
+        titlePanel.add(label);
+        titlePanel.add(Box.createHorizontalGlue()); // Abstand zwischen Label und Buttons
 
-        scrollPane.setAlignmentX(LEFT_ALIGNMENT);
-
-        JMenuBar menuBar = new JMenuBar();
-        
-        JMenuItem addTask = new JMenuItem("+");
-        JMenuItem editTask = new JMenuItem("✎");
-        JMenuItem removeTask = new JMenuItem("-");
-        menuBar.add(addTask);
-        menuBar.add(editTask);
-        menuBar.add(removeTask);
-        menuBar.setAlignmentX(LEFT_ALIGNMENT);
-
+        JButton addTask = new JButton("+");
+        JButton editTask = new JButton("✎");
+        JButton removeTask = new JButton("-");
         addTask.addActionListener(this::addNewTask);
         editTask.addActionListener(this::editSelectedTask);
         removeTask.addActionListener(this::removeSelectedTasks);
-        
-        add(label, BorderLayout.NORTH);
+
+        titlePanel.add(addTask);
+        titlePanel.add(editTask);
+        titlePanel.add(removeTask);
+
+        add(titlePanel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
-        add(menuBar, BorderLayout.SOUTH);
         updateScrollPaneSize();
     }
 
@@ -80,25 +71,22 @@ public class TopicLevelPanel extends JPanel {
             int index = list.getSelectedIndex() == -1 ? tasks.size() : list.getSelectedIndex();
             topic.getTasks(level).add(index, newTask);
             tasks.add(index, newTask);
-
             updateScrollPaneSize();
         } catch (IllegalStateException exc) {
-            // System.out.println("cancelled creation of new task");
+            // Cancel wurde gedrückt
         }
     }
 
     public void editSelectedTask(ActionEvent e) {
         try {
             int selectedIndex = list.getSelectedIndex();
-            Task newTask = showTaskDialog();
+            if (selectedIndex < 0) return;
 
-            topic.getTasks(level).remove(selectedIndex);
-            topic.getTasks(level).add(selectedIndex, newTask);
-            
-            tasks.remove(selectedIndex);
-            tasks.add(selectedIndex, newTask);
+            Task newTask = showTaskDialog();
+            topic.getTasks(level).set(selectedIndex, newTask);
+            tasks.set(selectedIndex, newTask);
         } catch (IllegalStateException exc) {
-            // System.out.println("cancelled editing of task");
+            // Cancel wurde gedrückt
         }
     }
 

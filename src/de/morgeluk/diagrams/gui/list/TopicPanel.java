@@ -4,23 +4,13 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
-
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 
 import de.morgeluk.diagrams.State;
 import de.morgeluk.diagrams.model.Topic;
 
 public class TopicPanel extends JPanel {
     private final JFrame toplevelFrame;
-    public JFrame getToplevelFrame() {
-        return toplevelFrame;
-    }
     private final Topic topic;
     public Topic getTopic() {
         return topic;
@@ -28,56 +18,35 @@ public class TopicPanel extends JPanel {
     private final TopicLevelPanel level1Panel;
     private final TopicLevelPanel level2Panel;
     private final TopicLevelPanel level3Panel;
+
     public TopicPanel(JFrame toplevelFrame, Topic topic) {
         this.toplevelFrame = toplevelFrame;
         this.topic = topic;
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
+        // Überschriften-Leiste mit Buttons rechtsbündig
         JPanel bar = new JPanel();
         bar.setLayout(new BoxLayout(bar, BoxLayout.LINE_AXIS));
 
         JLabel label = new JLabel(topic.toString());
-        Font titleFont = new Font("Calibri Light", Font.CENTER_BASELINE, 19);
-        label.setFont(titleFont);
-        bar.add(label);
+        label.setFont(new Font("Calibri Light", Font.PLAIN, 19));
 
         JButton editButton = new JButton("✎");
-        editButton.addActionListener((a) -> {
-            String name = JOptionPane.showInputDialog("Name:");
-            if (name != null) {
-                topic.setName(name);
-            }
-            label.setText(topic.getName());
-        });
+        editButton.addActionListener(e -> renameTopic(label));
+
         JButton removeButton = new JButton("-");
-        removeButton.addActionListener((a) -> ((TopicListPanel) getParent().getParent().getParent().getParent()).removeTopicPanel(this));
+        removeButton.addActionListener(e -> removeThisPanel());
+
         JButton moveUpButton = new JButton("↑");
-        moveUpButton.addActionListener((l) -> {
-            int indexBefore = State.get().getTopics().indexOf(topic);
-            if (indexBefore != 0) {
-                State.get().getTopics().remove(topic);
-                State.get().getTopics().add(indexBefore - 1, topic);
-                Container parent = getParent();
-                parent.remove(this);
-                parent.add(this, indexBefore);
-                toplevelFrame.revalidate();
-                toplevelFrame.repaint();
-            }
-        });
+        moveUpButton.addActionListener(e -> moveTopic(-1));
+
         JButton moveDownButton = new JButton("↓");
-        moveDownButton.addActionListener((l) -> {
-            int indexBefore = State.get().getTopics().indexOf(topic);
-            if (indexBefore != State.get().getTopics().size() - 1) {
-                State.get().getTopics().remove(topic);
-                State.get().getTopics().add(indexBefore + 1, topic);
-                Container parent = getParent();
-                parent.remove(this);
-                parent.add(this, indexBefore + 2);
-                toplevelFrame.revalidate();
-                toplevelFrame.repaint();
-            }
-        });
+        moveDownButton.addActionListener(e -> moveTopic(1));
+
+        // Füller sorgt für Abstand zwischen Titel & Buttons
+        bar.add(label);
+        bar.add(Box.createHorizontalGlue());
         bar.add(editButton);
         bar.add(removeButton);
         bar.add(moveUpButton);
@@ -85,25 +54,58 @@ public class TopicPanel extends JPanel {
 
         add(bar);
 
+        // Topic-Level-Panels hinzufügen
         level1Panel = new TopicLevelPanel(toplevelFrame, topic, Topic.Level.LEVEL1);
         level2Panel = new TopicLevelPanel(toplevelFrame, topic, Topic.Level.LEVEL2);
         level3Panel = new TopicLevelPanel(toplevelFrame, topic, Topic.Level.LEVEL3);
 
-        level1Panel.setAlignmentX(LEFT_ALIGNMENT);
-        level2Panel.setAlignmentX(LEFT_ALIGNMENT);
-        level3Panel.setAlignmentX(LEFT_ALIGNMENT);
-
         add(level1Panel);
         add(level2Panel);
         add(level3Panel);
-
     }
+
+    private void renameTopic(JLabel label) {
+        String newName = JOptionPane.showInputDialog("Name:", topic.getName());
+        if (newName != null && !newName.trim().isEmpty()) {
+            topic.setName(newName.trim());
+            label.setText(newName.trim());
+        }
+    }
+
+    private void removeThisPanel() {
+        Container parent = getParent();
+        if (parent != null) {
+            ((TopicListPanel) parent.getParent().getParent().getParent()).removeTopicPanel(this);
+        }
+    }
+
+    private void moveTopic(int direction) {
+        int indexBefore = State.get().getTopics().indexOf(topic);
+        int newIndex = indexBefore + direction;
+        if (newIndex >= 0 && newIndex < State.get().getTopics().size()) {
+            State.get().getTopics().remove(topic);
+            State.get().getTopics().add(newIndex, topic);
+
+            Container parent = getParent();
+            parent.remove(this);
+            parent.add(this, newIndex + 1);
+            toplevelFrame.revalidate();
+            toplevelFrame.repaint();
+        }
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
-        setPreferredSize(new Dimension(300, level1Panel.getPreferredSize().height + level2Panel.getPreferredSize().height + level3Panel.getPreferredSize().height + 60));
-        setMaximumSize(new Dimension(300, level1Panel.getMaximumSize().height + level2Panel.getMaximumSize().height + level3Panel.getMaximumSize().height + 60));
+        int panelHeight = level1Panel.getPreferredSize().height 
+                        + level2Panel.getPreferredSize().height 
+                        + level3Panel.getPreferredSize().height + 60;
+
+        setPreferredSize(new Dimension(300, panelHeight));
+        setMaximumSize(new Dimension(300, panelHeight));
+
         super.paintComponent(g);
     }
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Thema");
