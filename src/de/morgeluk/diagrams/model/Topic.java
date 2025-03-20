@@ -26,6 +26,18 @@ public class Topic {
         public int getNumber() {
             return number;
         }
+        public static Level ofNumber(int number) {
+            switch (number) {
+                case 1:
+                    return LEVEL1;
+                case 2:
+                    return LEVEL2;
+                case 3:
+                    return LEVEL3;
+                default:
+                    throw new IllegalArgumentException("Topic.Level: " + number + "not in range [1,3]");
+            }
+        }
         @Override
         public String toString() {
             switch (this) {
@@ -53,6 +65,9 @@ public class Topic {
         this.ratio = ratio;
     }
     private final int number;
+    public int getNumber() {
+        return number;
+    }
     private String name;
     public String getName() {
         return name;
