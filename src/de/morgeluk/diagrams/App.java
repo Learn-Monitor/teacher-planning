@@ -15,7 +15,7 @@ public class App extends JFrame {
     }
     public static void main(String[] args) {
         App app = new App();
-        app.add(new BarChartPanel(), BorderLayout.CENTER);
+        app.add(new BarChartPanel(app), BorderLayout.CENTER);
         app.add(new TopicListPanel(app, State.get().getTopics()), BorderLayout.EAST);
         app.setVisible(true);
     }
