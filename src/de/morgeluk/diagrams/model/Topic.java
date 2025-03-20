@@ -23,6 +23,9 @@ public class Topic {
             this.ratio = ratio;
             this.color = color;
         }
+        public int getNumber() {
+            return number;
+        }
         @Override
         public String toString() {
             switch (this) {

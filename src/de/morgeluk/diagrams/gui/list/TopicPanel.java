@@ -16,6 +16,9 @@ import de.morgeluk.diagrams.model.Topic;
 
 public class TopicPanel extends JPanel {
     private final JFrame toplevelFrame;
+    public JFrame getToplevelFrame() {
+        return toplevelFrame;
+    }
     private final Topic topic;
     public Topic getTopic() {
         return topic;
