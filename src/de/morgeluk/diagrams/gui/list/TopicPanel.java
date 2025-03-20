@@ -42,7 +42,10 @@ public class TopicPanel extends JPanel {
 
         JButton editButton = new JButton("✎");
         editButton.addActionListener((a) -> {
-            topic.setName(JOptionPane.showInputDialog("Name:"));
+            String name = JOptionPane.showInputDialog("Name:");
+            if (name != null) {
+                topic.setName(name);
+            }
             label.setText(topic.getName());
         });
         JButton removeButton = new JButton("-");

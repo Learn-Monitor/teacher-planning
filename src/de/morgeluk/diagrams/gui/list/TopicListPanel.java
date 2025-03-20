@@ -48,7 +48,11 @@ public class TopicListPanel extends JPanel {
 
     private Topic createTopicFromDialog() {
         String name = JOptionPane.showInputDialog("Name:");
-        return new Topic(name, topics.size() + 1, 1);
+        if (name != null) {
+            return new Topic(name, topics.size() + 1, 1);
+        } else {
+            throw new IllegalStateException("user pressed cancel");
+        }
     }
 
     private void updateRatios() {
@@ -56,14 +60,18 @@ public class TopicListPanel extends JPanel {
     }
 
     private void addTopic(ActionEvent e) {
-        Topic newTopic = createTopicFromDialog();
-        topics.add(newTopic);
-        
-        TopicPanel panel = new TopicPanel(toplevelFrame, newTopic);
-        panel.setAlignmentX(CENTER_ALIGNMENT);
-        panels.add(panel);
-        contents.add(panel);
-        updateRatios();
+        try {
+            Topic newTopic = createTopicFromDialog();
+            topics.add(newTopic);
+            
+            TopicPanel panel = new TopicPanel(toplevelFrame, newTopic);
+            panel.setAlignmentX(CENTER_ALIGNMENT);
+            panels.add(panel);
+            contents.add(panel);
+            updateRatios();
+        } catch (IllegalStateException exc) {
+            // System.out.println("cancelled creation of new topic");
+        }
     }
     public void removeTopicPanel(TopicPanel p) {
         panels.remove(p);
