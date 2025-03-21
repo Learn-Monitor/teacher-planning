@@ -31,4 +31,14 @@ public class Task {
         }
         return topic.getNumber() + "." + (tasksBefore + topic.getTasks(level).indexOf(this) + 1) + ": " + name;
     }
+
+    public String serialize() {
+        return name + "|" + level.getNumber();
+    }
+    public static Task fromSerialized(Topic topic, String serialized) {
+        String[] parts = serialized.split("\\|");
+        String name = parts[0];
+        Level level = Level.ofNumber(Integer.parseInt(parts[1]));
+        return new Task(topic, name, level);
+    }
 }

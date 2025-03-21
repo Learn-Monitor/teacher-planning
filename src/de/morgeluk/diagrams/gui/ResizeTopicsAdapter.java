@@ -39,6 +39,7 @@ public class ResizeTopicsAdapter extends MouseAdapter {
     public void mouseDragged(MouseEvent e) {
         if (resizing) {
             double leftPercentage = barChartPanel.getPercent(e.getX()) - percentageBase;
+            leftPercentage = ((int)(leftPercentage * 100)) / 100.;
             double rightPercentage = percentageTotal - leftPercentage;
             actualTopicLeft.setRatio(leftPercentage);
             actualTopicRight.setRatio(rightPercentage);

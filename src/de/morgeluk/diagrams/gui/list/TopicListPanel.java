@@ -17,6 +17,19 @@ public class TopicListPanel extends JPanel {
     private final List<TopicPanel> panels;
     private final JScrollPane scrollPane;
     private final JPanel contents;
+    private final TopicListHeadPanel head;
+    public String getSubject() {
+        return head.getSubject();
+    }
+    public void setSubject(String subject) {
+        head.setSubject(subject);
+    }
+    public int getGrade() {
+        return head.getGrade();
+    }
+    public void setGrade(int grade) {
+        head.setGrade(grade);
+    }
 
     public TopicListPanel(JFrame toplevelFrame, List<Topic> topics) {
         setLayout(new BorderLayout());
@@ -29,7 +42,8 @@ public class TopicListPanel extends JPanel {
         // Inhaltspanel mit vertikalem Layout
         contents = new JPanel();
         contents.setLayout(new BoxLayout(contents, BoxLayout.PAGE_AXIS));
-        contents.add(new TopicListHeadPanel(this::addTopic));
+        head = new TopicListHeadPanel(this::addTopic);
+        contents.add(head);
 
         panels.forEach(p -> {
             p.setAlignmentX(CENTER_ALIGNMENT);
@@ -88,8 +102,28 @@ public class TopicListPanel extends JPanel {
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
+    public void paint(Graphics g) {
+        if (topics.size() == 0) {
+            panels.forEach((p) -> contents.remove(p));
+            panels.clear();
+            contents.invalidate();
+            contents.repaint();
+        } else if (!topics.isEmpty() && panels.isEmpty()) {
+            topics.forEach((t) -> {
+                TopicPanel panel = new TopicPanel(toplevelFrame, t);
+                panel.setAlignmentX(CENTER_ALIGNMENT);
+                panels.add(panel);
+                contents.add(panel);
+                revalidate();
+                repaint();
+            });
+        }
+        super.paint(g);
+    }
+
+    @Override
+    public boolean isValidateRoot() {
+        return true;
     }
 
     public static void main(String[] args) {

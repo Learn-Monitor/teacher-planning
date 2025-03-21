@@ -21,6 +21,8 @@ public class TopicLevelPanel extends JPanel {
         this.topic = topic;
         this.level = level;
 
+        tasks.addAll(topic.getTasks(level));
+
         setLayout(new BorderLayout());
 
         // Titel + Buttons-Leiste

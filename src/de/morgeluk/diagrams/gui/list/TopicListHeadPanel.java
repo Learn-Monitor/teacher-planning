@@ -20,11 +20,26 @@ public class TopicListHeadPanel extends JPanel {
     private static final Integer[] GRADES = {5, 6, 7, 8, 9, 10};
     private static final Dimension FIELD_SIZE = new Dimension(200, 30);
 
+    private final JComboBox<String> subjectBox = new JComboBox<>(SUBJECTS);
+    public String getSubject() {
+        return (String) subjectBox.getSelectedItem();
+    }
+    public void setSubject(String subject) {
+        subjectBox.setSelectedItem(subject);
+    }
+    private final JComboBox<Integer> gradeBox = new JComboBox<>(GRADES);
+    public int getGrade() {
+        return (Integer) gradeBox.getSelectedItem();
+    }
+    public void setGrade(int grade) {
+        subjectBox.setSelectedItem(grade);
+    }
+
     public TopicListHeadPanel(ActionListener addTopicCallback) {
         setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
 
-        add(createLabeledComboBox("Fach: ", new JComboBox<>(SUBJECTS)));
-        add(createLabeledComboBox("Jahrgangsstufe: ", new JComboBox<>(GRADES)));
+        add(createLabeledComboBox("Fach: ", subjectBox));
+        add(createLabeledComboBox("Jahrgangsstufe: ", gradeBox));
 
         // Titel + Button in BorderLayout für saubere Anordnung
         JPanel titlePanel = new JPanel(new BorderLayout());

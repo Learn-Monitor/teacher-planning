@@ -105,6 +105,11 @@ public class TopicPanel extends JPanel {
 
         super.paintComponent(g);
     }
+    
+    @Override
+    public boolean isValidateRoot() {
+        return true;
+    }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {

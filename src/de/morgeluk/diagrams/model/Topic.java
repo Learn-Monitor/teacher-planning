@@ -7,8 +7,10 @@ import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import de.morgeluk.diagrams.App;
+import de.morgeluk.diagrams.State;
 
 public class Topic {
     public enum Level {
@@ -187,6 +189,56 @@ public class Topic {
             }
             startX += partLength;
         }
+    }
+
+    public String serialize() {
+        StringBuilder builder = new StringBuilder();
+        builder.append(name);
+        builder.append(",");
+        builder.append(App.PERCENTAGE_FORMAT.format(ratio).replace(",", "."));
+        builder.append(":");
+        Consumer<Task> appendTask = (t) -> {builder.append(t.serialize());builder.append(",");};
+        tasksLevel1.forEach(appendTask);
+        tasksLevel2.forEach(appendTask);
+        tasksLevel3.forEach(appendTask);
+        return builder.toString();
+    }
+
+    public static Topic fromSerialized(String serialized) {
+        String[] parts = serialized.split(":");
+
+        String[] generalInfo = parts[0].split(",");
+        String name = generalInfo[0];
+        double ratio = Double.parseDouble(generalInfo[1]);
+
+        Topic topic = new Topic(name, State.get().getTopics().size() + 1, ratio);
+
+        if (parts.length > 1) {
+            String[] tasks = parts[1].split(",");
+            List<Task> taskList = new ArrayList<>();
+            for (String s : tasks) {
+                if (s != "") {
+                    taskList.add(Task.fromSerialized(topic, s));
+                }
+            }
+            for (Task task : taskList) {
+                switch (task.getLevel()) {
+                    case LEVEL1:
+                        topic.tasksLevel1.add(task);
+                        break;
+                    case LEVEL2:
+                        topic.tasksLevel2.add(task);
+                        break;
+                    case LEVEL3:
+                        topic.tasksLevel3.add(task);
+                        break;
+                    default:
+                        throw new IllegalArgumentException("String is not serialized correctly");
+                }
+            }
+        }
+
+        return topic;
     }
 
     @Override

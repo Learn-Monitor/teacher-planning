@@ -49,7 +49,7 @@ public class BarChartPanel extends JPanel {
             g.drawRect(startX, startY, partLength, partHeight);
 
             // Text zeichnen und zentrieren
-            String text = "Thema " + counter + " - " + App.PERCENTAGE_FORMAT.format(topic.getRatio() * 100) + "%";
+            String text = "Thema " + counter + " - " + App.TOPIC_PERCENTAGE_FORMAT.format(topic.getRatio() * 100) + "%";
             int textWidth = fm.stringWidth(text);  // Textbreite berechnen
             int textX = startX + (partLength - textWidth) / 2;  // Zentrierte X-Position
             int textY = startY + (partHeight + fm.getAscent()) / 2;  // Zentrierte Y-Position
