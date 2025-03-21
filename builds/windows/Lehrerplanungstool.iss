@@ -9,7 +9,7 @@ Compression=lzma
 SolidCompression=yes
 
 [Files]
-Source: "Lehrerplanungstool-v1.0.jar"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Lehrerplanungstool-v1.0.jar"; DestDir: "{app}"
 Source: "jre\*"; DestDir: "{app}\jre"; Flags: recursesubdirs createallsubdirs
 Source: "start.bat"; DestDir: "{app}"; Flags: ignoreversion
 
