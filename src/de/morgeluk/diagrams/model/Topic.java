@@ -2,6 +2,7 @@ package de.morgeluk.diagrams.model;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.util.ArrayList;
@@ -18,14 +19,17 @@ public class Topic {
         private final int number;
         private final double ratio;
         private final Color color;
-        private Level(int number, double ratio, Color color) {
+
+        Level(int number, double ratio, Color color) {
             this.number = number;
             this.ratio = ratio;
             this.color = color;
         }
+
         public int getNumber() {
             return number;
         }
+
         public static Level ofNumber(int number) {
             switch (number) {
                 case 1:
@@ -38,6 +42,7 @@ public class Topic {
                     throw new IllegalArgumentException("Topic.Level: " + number + "not in range [1,3]");
             }
         }
+
         @Override
         public String toString() {
             switch (this) {
@@ -56,7 +61,7 @@ public class Topic {
     private final List<Task> tasksLevel1 = new ArrayList<>();
     private final List<Task> tasksLevel2 = new ArrayList<>();
     private final List<Task> tasksLevel3 = new ArrayList<>();
-    
+
     private double ratio;
     public void setRatio(double ratio) {
         if (ratio > 1 || ratio <= 0) {
@@ -64,10 +69,12 @@ public class Topic {
         }
         this.ratio = ratio;
     }
+
     private final int number;
     public int getNumber() {
         return number;
     }
+
     private String name;
     public String getName() {
         return name;
@@ -85,15 +92,19 @@ public class Topic {
     public double getRatio() {
         return ratio;
     }
+
     public int getTasksLevel1() {
         return tasksLevel1.size();
     }
+
     public int getTasksLevel2() {
         return tasksLevel2.size();
     }
+
     public int getTasksLevel3() {
         return tasksLevel3.size();
     }
+
     public int numberOfTasks(Level level) {
         switch (level) {
             case LEVEL1:
@@ -105,6 +116,7 @@ public class Topic {
                 return getTasksLevel3();
         }
     }
+
     public List<Task> getTasks(Level level) {
         switch (level) {
             case LEVEL1:
@@ -120,7 +132,9 @@ public class Topic {
     public void paintBar(Graphics2D g, int startX, int startY, int width, int height) {
         Font defaultFont = g.getFont();
         Font percentageFont = new Font("Times New Roman", Font.BOLD, 15);
+        Font taskFont = new Font("Arial", Font.BOLD, 12); // Font für die Aufgaben-Nummer
         int actualTask = 1;
+    
         for (Level level : Level.values()) {
             int partLength = (int) (width * level.ratio);
             g.setColor(level.color);
@@ -132,25 +146,49 @@ public class Topic {
                 for (int i = 0; i <= tasks; i++) {
                     g.setColor(Color.BLACK);
                     g.drawLine(startX + i * taskLength, startY, startX + i * taskLength, startY + height);
+    
                     if (i > 0) {
-                        g.drawString(this.number + "." + actualTask, startX + i * taskLength - taskLength / 2, startY - 6);
-                        
-                        AffineTransform defaultTransform = g.getTransform();
-                        g.setTransform(AffineTransform.getQuadrantRotateInstance(1));
-                        double percentage = getRatio() * level.ratio / tasks * 100;
+                        String taskText = this.number + "." + actualTask;
+                        String percentageText = App.PERCENTAGE_FORMAT.format(getRatio() * level.ratio / tasks * 100) + "%";
+
+                        // Position für taskText (oben auf dem Balken)
+                        int textX = startX + i * taskLength - taskLength / 2;
+                        int textY = startY - 5;
+
+                        // taskText oben auf den Balken zeichnen
+                        g.setFont(taskFont);
+                        FontMetrics fm = g.getFontMetrics();
+                        int textWidth = fm.stringWidth(taskText);
+                        g.drawString(taskText, textX - textWidth / 2, textY);
+
+                        // Position für percentageText (gedreht in der Mitte des Balkens)
+                        int centerX = startX + i * taskLength - taskLength / 2;
+                        int centerY = startY + height / 2;
+    
+                        // Drehtransformation setzen
+                        AffineTransform originalTransform = g.getTransform();
+                        AffineTransform rotateTransform = new AffineTransform();
+                        rotateTransform.rotate(-Math.PI / 2, centerX, centerY);
+                        g.setTransform(rotateTransform);
+
+                        // Prozentzahl im Balken platzieren
                         g.setFont(percentageFont);
-                        g.drawString(App.PERCENTAGE_FORMAT.format(percentage) + "%", (startY + height / 2) * 1.5f, (-startX - i * taskLength + taskLength / 2) * 1.5f + 5);
+                        int percentWidth = fm.stringWidth(percentageText);
+                        int percentHeight = fm.getAscent();
+                        g.drawString(percentageText, centerX - percentWidth / 2, centerY + percentHeight / 2);
+
+                        // Rückkehr zur ursprünglichen Transformation
+                        g.setTransform(originalTransform);
                         g.setFont(defaultFont);
-                        g.setTransform(defaultTransform);
 
                         actualTask++;
                     }
                 }
             }
-
             startX += partLength;
         }
     }
+
     @Override
     public String toString() {
         return name;
