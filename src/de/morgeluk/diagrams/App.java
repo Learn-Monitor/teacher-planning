@@ -45,7 +45,7 @@ public class App extends JFrame {
         add(new BarChartPanel(this), BorderLayout.CENTER);
         add(topicListPanel, BorderLayout.EAST);
         pack();
-        setSize(new Dimension(1000, getHeight()));
+        setSize(new Dimension(1500, getHeight()));
     }
 
     private boolean writeFile(File file) {
