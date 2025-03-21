@@ -1,13 +1,17 @@
 package de.morgeluk.diagrams.model;
 
+import java.util.logging.Logger;
+
 import de.morgeluk.diagrams.model.Topic.Level;
 
 public class Task {
+    private static final Logger logger = Logger.getLogger("App/Task");
     private final Topic topic;
     private final String name;
     private final Topic.Level level;
 
     public Task(Topic topic, String name, Topic.Level level) {
+        logger.info("Creating new task \""+ name + "\"...");
         this.topic = topic;
         this.name = name;
         this.level = level;
@@ -33,9 +37,11 @@ public class Task {
     }
 
     public String serialize() {
+        logger.finest("Serializing task " + name);
         return name + "|" + level.getNumber();
     }
     public static Task fromSerialized(Topic topic, String serialized) {
+        logger.finest("Loading task from String " + serialized);
         String[] parts = serialized.split("\\|");
         String name = parts[0];
         Level level = Level.ofNumber(Integer.parseInt(parts[1]));

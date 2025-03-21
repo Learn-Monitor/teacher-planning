@@ -8,6 +8,7 @@ import java.awt.geom.AffineTransform;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.logging.Logger;
 
 import de.morgeluk.diagrams.App;
 import de.morgeluk.diagrams.State;
@@ -59,6 +60,7 @@ public class Topic {
             }
         }
     }
+    private static final Logger logger = Logger.getLogger("App/Topic");
 
     private final List<Task> tasksLevel1 = new ArrayList<>();
     private final List<Task> tasksLevel2 = new ArrayList<>();
@@ -86,6 +88,7 @@ public class Topic {
     }
 
     public Topic(String name, int number, double ratio) {
+        logger.info("Creating new topic " + name + "...");
         this.name = name;
         this.ratio = ratio;
         this.number = number;
@@ -132,6 +135,7 @@ public class Topic {
     }
 
     public void paintBar(Graphics2D g, int startX, int startY, int width, int height) {
+        logger.fine("Drawing topic " + name + "...");
         Font defaultFont = g.getFont();
         Font percentageFont = new Font("Times New Roman", Font.BOLD, 15);
         Font taskFont = new Font("Arial", Font.BOLD, 12); // Font für die Aufgaben-Nummer
@@ -192,6 +196,7 @@ public class Topic {
     }
 
     public String serialize() {
+        logger.fine("Serializing Topic " + name);
         StringBuilder builder = new StringBuilder();
         builder.append(name);
         builder.append(",");
@@ -205,6 +210,7 @@ public class Topic {
     }
 
     public static Topic fromSerialized(String serialized) {
+        logger.fine("Loading topic from String: " + serialized);
         String[] parts = serialized.split(":");
 
         String[] generalInfo = parts[0].split(",");

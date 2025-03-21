@@ -3,6 +3,8 @@ package de.morgeluk.diagrams.gui.list;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.event.ActionListener;
+import java.util.logging.Logger;
+
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -20,6 +22,8 @@ public class TopicListHeadPanel extends JPanel {
     private static final Integer[] GRADES = {5, 6, 7, 8, 9, 10};
     private static final Dimension FIELD_SIZE = new Dimension(200, 30);
 
+    private static final Logger logger = Logger.getLogger("App/TopicListHeadPanel");
+
     private final JComboBox<String> subjectBox = new JComboBox<>(SUBJECTS);
     public String getSubject() {
         return (String) subjectBox.getSelectedItem();
@@ -36,12 +40,14 @@ public class TopicListHeadPanel extends JPanel {
     }
 
     public TopicListHeadPanel(ActionListener addTopicCallback) {
+        logger.info("Creating topic list head...");
         setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
 
         add(createLabeledComboBox("Fach: ", subjectBox));
         add(createLabeledComboBox("Jahrgangsstufe: ", gradeBox));
 
         // Titel + Button in BorderLayout für saubere Anordnung
+        logger.fine("Creating title panel...");
         JPanel titlePanel = new JPanel(new BorderLayout());
         JLabel title = new JLabel("Themen");
         JButton addButton = new JButton("+");
@@ -57,6 +63,7 @@ public class TopicListHeadPanel extends JPanel {
     }
 
     private JPanel createLabeledComboBox(String labelText, JComboBox<?> comboBox) {
+        logger.fine("Creating combo box: " + labelText);
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.LINE_AXIS));
 

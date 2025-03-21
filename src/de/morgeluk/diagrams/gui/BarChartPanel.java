@@ -7,6 +7,8 @@ import java.awt.FontMetrics;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.logging.LogManager;
+import java.util.logging.Logger;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -16,9 +18,11 @@ import de.morgeluk.diagrams.State;
 import de.morgeluk.diagrams.model.Topic;
 
 public class BarChartPanel extends JPanel {
+    private static final Logger logger = Logger.getLogger("App/BarChartPanel");
     private final Map<Integer, Topic> bars = new HashMap<>();
     
     public BarChartPanel(JFrame toplevelFrame) {
+        logger.info("Registering resizing adapter...");
         ResizeTopicsAdapter resizing = new ResizeTopicsAdapter(this, toplevelFrame);
         addMouseListener(resizing);
         addMouseMotionListener(resizing);
@@ -26,7 +30,8 @@ public class BarChartPanel extends JPanel {
 
     @Override
     public void paintComponent(Graphics g) {
-        super.paintComponent(g); // Wichtig: clear previous render
+        logger.info("Repainting bar chart...");
+        super.paintComponent(g); // clear previous render
         bars.clear();
 
         final int width = getWidth();
@@ -36,7 +41,7 @@ public class BarChartPanel extends JPanel {
         int startY = 0;
         int counter = 1;
         
-        // FontMetrics für Textbreite berechnen
+        logger.fine("Calculating font metrics...");
         FontMetrics fm = g.getFontMetrics();
 
         for (Topic topic : State.get().getTopics()) {
@@ -48,13 +53,13 @@ public class BarChartPanel extends JPanel {
             g.setColor(Color.BLACK);
             g.drawRect(startX, startY, partLength, partHeight);
 
-            // Text zeichnen und zentrieren
+            logger.fine("Drawing topic heading...");
             String text = "Thema " + counter + " - " + App.TOPIC_PERCENTAGE_FORMAT.format(topic.getRatio() * 100) + "%";
-            int textWidth = fm.stringWidth(text);  // Textbreite berechnen
-            int textX = startX + (partLength - textWidth) / 2;  // Zentrierte X-Position
-            int textY = startY + (partHeight + fm.getAscent()) / 2;  // Zentrierte Y-Position
+            int textWidth = fm.stringWidth(text);
+            int textX = startX + (partLength - textWidth) / 2;  // centralized x coordinate
+            int textY = startY + (partHeight + fm.getAscent()) / 2;  // centralized y coordinate
 
-            g.drawString(text, textX, textY); // Text auf dem Balken anzeigen
+            g.drawString(text, textX, textY); // Drawing the text
 
             startY = partHeight;
             partHeight = height - partHeight;

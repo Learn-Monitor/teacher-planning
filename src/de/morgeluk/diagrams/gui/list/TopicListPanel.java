@@ -7,11 +7,14 @@ import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.logging.Logger;
+
 import javax.swing.*;
 
 import de.morgeluk.diagrams.model.Topic;
 
 public class TopicListPanel extends JPanel {
+    private static final Logger logger = Logger.getLogger("App/TopicListPanel");
     private final JFrame toplevelFrame;
     private final List<Topic> topics;
     private final List<TopicPanel> panels;
@@ -37,6 +40,7 @@ public class TopicListPanel extends JPanel {
         this.topics = topics;
         this.panels = new ArrayList<>();
 
+        logger.fine("Adding topics...");
         topics.forEach(t -> panels.add(new TopicPanel(toplevelFrame, t)));
 
         // Inhaltspanel mit vertikalem Layout
@@ -54,20 +58,24 @@ public class TopicListPanel extends JPanel {
         scrollPane = new JScrollPane(contents);
         add(scrollPane, BorderLayout.CENTER);
 
+        logger.fine("Setting max size to (400,700)");
         // Größenbeschränkung setzen
         setPreferredSize(new Dimension(400, 700));
         setMaximumSize(new Dimension(400, 700));
     }
 
     private Topic createTopicFromDialog() {
+        logger.info("Opening topic creation dialog...");
         String name = JOptionPane.showInputDialog("Name:");
         if (name == null || name.trim().isEmpty()) {
-            return null; // Abbrechen oder leeren Namen ignorieren
+            logger.info("User pressed cancel");
+            return null;
         }
         return new Topic(name.trim(), topics.size() + 1, 1);
     }
 
     private void updateRatios() {
+        logger.info("updating ratios...");
         if (!topics.isEmpty()) {
             double ratio = 1.0 / topics.size();
             topics.forEach(t -> t.setRatio(ratio));
@@ -75,6 +83,7 @@ public class TopicListPanel extends JPanel {
     }
 
     private void addTopic(ActionEvent e) {
+        logger.info("Adding new topic to the TopicListPanel...");
         Topic newTopic = createTopicFromDialog();
         if (newTopic == null) return; // Falls abgebrochen wurde
 
@@ -89,7 +98,9 @@ public class TopicListPanel extends JPanel {
         repaint();
     }
 
+    @SuppressWarnings("unused")
     public void removeTopicPanel(TopicPanel p) {
+        logger.info("Removing topic... (" + p == null ? "null" : p.getTopic() + ")");
         if (p == null) return;
 
         panels.remove(p);
@@ -104,11 +115,13 @@ public class TopicListPanel extends JPanel {
     @Override
     public void paint(Graphics g) {
         if (topics.size() == 0) {
+            logger.info("Removing all topic panels because of reset");
             panels.forEach((p) -> contents.remove(p));
             panels.clear();
             contents.invalidate();
             contents.repaint();
         } else if (!topics.isEmpty() && panels.isEmpty()) {
+            logger.info("Adding new topics to panel...");
             topics.forEach((t) -> {
                 TopicPanel panel = new TopicPanel(toplevelFrame, t);
                 panel.setAlignmentX(CENTER_ALIGNMENT);

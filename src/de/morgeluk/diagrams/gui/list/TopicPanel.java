@@ -4,12 +4,15 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
+import java.util.logging.Logger;
+
 import javax.swing.*;
 
 import de.morgeluk.diagrams.State;
 import de.morgeluk.diagrams.model.Topic;
 
 public class TopicPanel extends JPanel {
+    private static final Logger logger = Logger.getLogger("App/TopicPanel");
     private final JFrame toplevelFrame;
     private final Topic topic;
     public Topic getTopic() {
@@ -20,6 +23,7 @@ public class TopicPanel extends JPanel {
     private final TopicLevelPanel level3Panel;
 
     public TopicPanel(JFrame toplevelFrame, Topic topic) {
+        logger.info("Creating new TopicPanel...");
         this.toplevelFrame = toplevelFrame;
         this.topic = topic;
 
@@ -65,6 +69,7 @@ public class TopicPanel extends JPanel {
     }
 
     private void renameTopic(JLabel label) {
+        logger.info("Renaming...");
         String newName = JOptionPane.showInputDialog("Name:", topic.getName());
         if (newName != null && !newName.trim().isEmpty()) {
             topic.setName(newName.trim());
@@ -73,6 +78,7 @@ public class TopicPanel extends JPanel {
     }
 
     private void removeThisPanel() {
+        logger.info("Removing topic panel");
         Container parent = getParent();
         if (parent != null) {
             ((TopicListPanel) parent.getParent().getParent().getParent()).removeTopicPanel(this);
@@ -80,6 +86,7 @@ public class TopicPanel extends JPanel {
     }
 
     private void moveTopic(int direction) {
+        logger.info("Moving topic...");
         int indexBefore = State.get().getTopics().indexOf(topic);
         int newIndex = indexBefore + direction;
         if (newIndex >= 0 && newIndex < State.get().getTopics().size()) {
@@ -96,6 +103,7 @@ public class TopicPanel extends JPanel {
 
     @Override
     protected void paintComponent(Graphics g) {
+        logger.info("Updating topic panel size...");
         int panelHeight = level1Panel.getPreferredSize().height 
                         + level2Panel.getPreferredSize().height 
                         + level3Panel.getPreferredSize().height + 60;

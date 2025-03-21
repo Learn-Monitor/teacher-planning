@@ -2,6 +2,8 @@ package de.morgeluk.diagrams.gui.list;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.util.logging.Logger;
+
 import javax.swing.*;
 
 import de.morgeluk.diagrams.model.Task;
@@ -9,6 +11,7 @@ import de.morgeluk.diagrams.model.Topic;
 import de.morgeluk.diagrams.model.Topic.Level;
 
 public class TopicLevelPanel extends JPanel {
+    private static final Logger logger = Logger.getLogger("App/TopicLevelPanel");
     private final Topic topic;
     private final Topic.Level level;
     private final DefaultListModel<Task> tasks = new DefaultListModel<>();
@@ -17,14 +20,18 @@ public class TopicLevelPanel extends JPanel {
     private final JFrame toplevelFrame;
 
     public TopicLevelPanel(JFrame toplevelFrame, Topic topic, Level level) {
+        logger.info("Creating new TopicLevelPanel (topic: " + topic + ", level: " + level + ")...");
         this.toplevelFrame = toplevelFrame;
         this.topic = topic;
         this.level = level;
 
+        logger.finer("Adding all tasks");
         tasks.addAll(topic.getTasks(level));
 
+        logger.finest("Setting layout...");
         setLayout(new BorderLayout());
 
+        logger.fine("Adding Title Panel");
         // Titel + Buttons-Leiste
         JPanel titlePanel = new JPanel();
         titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.LINE_AXIS));
@@ -33,6 +40,7 @@ public class TopicLevelPanel extends JPanel {
         titlePanel.add(label);
         titlePanel.add(Box.createHorizontalGlue()); // Abstand zwischen Label und Buttons
 
+        logger.fine("Adding action buttons...");
         JButton addTask = new JButton("+");
         JButton editTask = new JButton("✎");
         JButton removeTask = new JButton("-");
@@ -47,9 +55,11 @@ public class TopicLevelPanel extends JPanel {
         add(titlePanel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
         updateScrollPaneSize();
+        logger.info("TopicLevelPanel created");
     }
 
     private void updateScrollPaneSize() {
+        logger.info("Updating scroll panel size");
         list.setVisibleRowCount(tasks.size());
         scrollPane.setPreferredSize(new Dimension(getWidth(), list.getPreferredSize().height + 5));
         Dimension toplevelDimension = toplevelFrame.getSize();
@@ -59,15 +69,18 @@ public class TopicLevelPanel extends JPanel {
     }
 
     private Task showTaskDialog() {
+        logger.fine("Showing task dialog...");
         String name = JOptionPane.showInputDialog("Name:");
         if (name != null) {
             return new Task(topic, name, level);
         } else {
+            logger.fine("User pressed cancel...");
             throw new IllegalStateException("user pressed cancel");
         }
     }
 
     public void addNewTask(ActionEvent e) {
+        logger.info("Adding new Task...");
         try {
             Task newTask = showTaskDialog();
             int index = list.getSelectedIndex() == -1 ? tasks.size() : list.getSelectedIndex();
@@ -80,6 +93,7 @@ public class TopicLevelPanel extends JPanel {
     }
 
     public void editSelectedTask(ActionEvent e) {
+        logger.info("Editing selected task...");
         try {
             int selectedIndex = list.getSelectedIndex();
             if (selectedIndex < 0) return;
@@ -88,11 +102,13 @@ public class TopicLevelPanel extends JPanel {
             topic.getTasks(level).set(selectedIndex, newTask);
             tasks.set(selectedIndex, newTask);
         } catch (IllegalStateException exc) {
-            // Cancel wurde gedrückt
+            logger.info("Illegal State exception: " + exc);
+            exc.printStackTrace();
         }
     }
 
     public void removeSelectedTasks(ActionEvent e) {
+        logger.info("Removing task...");
         for (Task t : list.getSelectedValuesList()) {
             tasks.removeElement(t);
             topic.getTasks(level).remove(t);
