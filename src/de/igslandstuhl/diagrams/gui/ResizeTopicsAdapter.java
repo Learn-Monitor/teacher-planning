@@ -1,12 +1,12 @@
-package de.morgeluk.diagrams.gui;
+package de.igslandstuhl.diagrams.gui;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 import javax.swing.JFrame;
 
-import de.morgeluk.diagrams.State;
-import de.morgeluk.diagrams.model.Topic;
+import de.igslandstuhl.diagrams.State;
+import de.igslandstuhl.diagrams.model.Topic;
 
 public class ResizeTopicsAdapter extends MouseAdapter {
     private final BarChartPanel barChartPanel;
@@ -45,6 +45,7 @@ public class ResizeTopicsAdapter extends MouseAdapter {
             actualTopicRight.setRatio(rightPercentage);
             toplevelFrame.repaint();
             barChartPanel.repaint();
+            State.get().adjustRatios();
         }
     }
 

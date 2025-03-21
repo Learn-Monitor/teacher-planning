@@ -1,4 +1,4 @@
-package de.morgeluk.diagrams.gui.list;
+package de.igslandstuhl.diagrams.gui.list;
 
 import java.awt.Container;
 import java.awt.Dimension;
@@ -8,8 +8,8 @@ import java.util.logging.Logger;
 
 import javax.swing.*;
 
-import de.morgeluk.diagrams.State;
-import de.morgeluk.diagrams.model.Topic;
+import de.igslandstuhl.diagrams.State;
+import de.igslandstuhl.diagrams.model.Topic;
 
 public class TopicPanel extends JPanel {
     private static final Logger logger = Logger.getLogger("App/TopicPanel");

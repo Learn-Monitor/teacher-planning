@@ -1,4 +1,4 @@
-package de.morgeluk.diagrams;
+package de.igslandstuhl.diagrams;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
@@ -16,9 +16,9 @@ import java.util.logging.Logger;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
-import de.morgeluk.diagrams.gui.BarChartPanel;
-import de.morgeluk.diagrams.gui.list.TopicListPanel;
-import de.morgeluk.diagrams.model.Topic;
+import de.igslandstuhl.diagrams.gui.BarChartPanel;
+import de.igslandstuhl.diagrams.gui.list.TopicListPanel;
+import de.igslandstuhl.diagrams.model.Topic;
 
 public class App extends JFrame {
     public static final DecimalFormat TOPIC_PERCENTAGE_FORMAT = new DecimalFormat("##");
@@ -95,6 +95,7 @@ public class App extends JFrame {
                 }
                 i++;
             }
+            State.get().adjustRatios();
             invalidate();
             repaint();
             return true;

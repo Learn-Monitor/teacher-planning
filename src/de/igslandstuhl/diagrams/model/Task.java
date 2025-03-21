@@ -1,8 +1,8 @@
-package de.morgeluk.diagrams.model;
+package de.igslandstuhl.diagrams.model;
 
 import java.util.logging.Logger;
 
-import de.morgeluk.diagrams.model.Topic.Level;
+import de.igslandstuhl.diagrams.model.Topic.Level;
 
 public class Task {
     private static final Logger logger = Logger.getLogger("App/Task");

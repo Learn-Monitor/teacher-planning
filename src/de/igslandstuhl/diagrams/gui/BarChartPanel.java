@@ -1,4 +1,4 @@
-package de.morgeluk.diagrams.gui;
+package de.igslandstuhl.diagrams.gui;
 
 import java.awt.Color;
 import java.awt.Graphics;
@@ -7,15 +7,14 @@ import java.awt.FontMetrics;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.logging.LogManager;
 import java.util.logging.Logger;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
-import de.morgeluk.diagrams.App;
-import de.morgeluk.diagrams.State;
-import de.morgeluk.diagrams.model.Topic;
+import de.igslandstuhl.diagrams.App;
+import de.igslandstuhl.diagrams.State;
+import de.igslandstuhl.diagrams.model.Topic;
 
 public class BarChartPanel extends JPanel {
     private static final Logger logger = Logger.getLogger("App/BarChartPanel");

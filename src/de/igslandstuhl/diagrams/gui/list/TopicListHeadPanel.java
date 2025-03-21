@@ -1,4 +1,4 @@
-package de.morgeluk.diagrams.gui.list;
+package de.igslandstuhl.diagrams.gui.list;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;

@@ -1,4 +1,4 @@
-package de.morgeluk.diagrams.gui.list;
+package de.igslandstuhl.diagrams.gui.list;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -6,9 +6,9 @@ import java.util.logging.Logger;
 
 import javax.swing.*;
 
-import de.morgeluk.diagrams.model.Task;
-import de.morgeluk.diagrams.model.Topic;
-import de.morgeluk.diagrams.model.Topic.Level;
+import de.igslandstuhl.diagrams.model.Task;
+import de.igslandstuhl.diagrams.model.Topic;
+import de.igslandstuhl.diagrams.model.Topic.Level;
 
 public class TopicLevelPanel extends JPanel {
     private static final Logger logger = Logger.getLogger("App/TopicLevelPanel");

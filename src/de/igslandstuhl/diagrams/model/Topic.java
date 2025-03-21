@@ -1,4 +1,4 @@
-package de.morgeluk.diagrams.model;
+package de.igslandstuhl.diagrams.model;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
 
-import de.morgeluk.diagrams.App;
-import de.morgeluk.diagrams.State;
+import de.igslandstuhl.diagrams.App;
+import de.igslandstuhl.diagrams.State;
 
 public class Topic {
     public enum Level {
