@@ -32,7 +32,7 @@ public class TopicListHeadPanel extends JPanel {
         return (Integer) gradeBox.getSelectedItem();
     }
     public void setGrade(int grade) {
-        subjectBox.setSelectedItem(grade);
+        gradeBox.setSelectedItem(grade);
     }
 
     public TopicListHeadPanel(ActionListener addTopicCallback) {
