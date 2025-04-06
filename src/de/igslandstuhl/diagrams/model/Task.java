@@ -29,11 +29,7 @@ public class Task {
 
     @Override
     public String toString() {
-        int tasksBefore = 0;
-        for (int i = 1; i < level.getNumber(); i++) {
-            tasksBefore += topic.numberOfTasks(Level.ofNumber(i));
-        }
-        return topic.getNumber() + "." + (tasksBefore + topic.getTasks(level).indexOf(this) + 1) + ": " + name;
+        return topic.getNumber() + "." + level.getNumber() + "." + (topic.getTasks(level).indexOf(this) + 1) + ": " + name;
     }
 
     public String serialize() {

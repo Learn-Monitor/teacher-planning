@@ -139,7 +139,6 @@ public class Topic {
         Font defaultFont = g.getFont();
         Font percentageFont = new Font("Times New Roman", Font.BOLD, 15);
         Font taskFont = new Font("Arial", Font.BOLD, 12); // Font für die Aufgaben-Nummer
-        int actualTask = 1;
     
         for (Level level : Level.values()) {
             int partLength = (int) (width * level.ratio);
@@ -147,6 +146,7 @@ public class Topic {
             g.fillRect(startX, startY, partLength, height);
 
             int tasks = numberOfTasks(level);
+            int actualTask = 1;
             if (tasks != 0) {
                 int taskLength = partLength / tasks;
                 for (int i = 0; i <= tasks; i++) {
@@ -154,7 +154,7 @@ public class Topic {
                     g.drawLine(startX + i * taskLength, startY, startX + i * taskLength, startY + height);
     
                     if (i > 0) {
-                        String taskText = this.number + "." + actualTask;
+                        String taskText = this.number + "." + level.getNumber() + "." + actualTask;
                         String percentageText = App.PERCENTAGE_FORMAT.format(getRatio() * level.ratio / tasks * 100) + "%";
 
                         // Position für taskText (oben auf dem Balken)
