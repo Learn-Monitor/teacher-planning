@@ -171,21 +171,27 @@ public class Topic {
                         int textWidth = fm.stringWidth(taskText);
                         g.drawString(taskText, textX - textWidth / 2, textY);
 
+                        
                         // Position für percentageText (gedreht in der Mitte des Balkens)
                         int centerX = startX + i * taskLength - taskLength / 2;
                         int centerY = startY + height / 2;
     
                         // Drehtransformation setzen
+                        int percentageWidth = fm.stringWidth(percentageText);
+                        int percentageHeight = fm.getHeight();
+                        int percentageDescent = fm.getDescent();
                         AffineTransform originalTransform = g.getTransform();
-                        AffineTransform rotateTransform = new AffineTransform();
-                        rotateTransform.rotate(-Math.PI / 2, centerX, centerY);
+                        AffineTransform rotateTransform = new AffineTransform(originalTransform);
+                        rotateTransform.translate(centerX, centerY);
+                        rotateTransform.rotate(-Math.PI / 2);
                         g.setTransform(rotateTransform);
+
+                        double[] dist = new double[2];
+                        rotateTransform.transform(new double[]{(double)centerX, (double)centerY}, 0, dist, 0, 1);
 
                         // Prozentzahl im Balken platzieren
                         g.setFont(percentageFont);
-                        int percentWidth = fm.stringWidth(percentageText);
-                        int percentHeight = fm.getAscent();
-                        g.drawString(percentageText, centerX - percentWidth / 2, centerY + percentHeight / 2);
+                        g.drawString(percentageText, -percentageWidth / 2, percentageHeight / 2 - percentageDescent);
 
                         // Rückkehr zur ursprünglichen Transformation
                         g.setTransform(originalTransform);
@@ -253,6 +259,6 @@ public class Topic {
 
     @Override
     public String toString() {
-        return name;
+        return number + name;
     }
 }
