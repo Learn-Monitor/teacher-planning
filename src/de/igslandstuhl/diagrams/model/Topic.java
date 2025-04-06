@@ -33,6 +33,10 @@ public class Topic {
             return number;
         }
 
+        public double getRatio() {
+            return ratio;
+        }
+
         public static Level ofNumber(int number) {
             switch (number) {
                 case 1:
@@ -155,7 +159,7 @@ public class Topic {
     
                     if (i > 0) {
                         String taskText = this.number + "." + level.getNumber() + "." + actualTask;
-                        String percentageText = App.PERCENTAGE_FORMAT.format(getRatio() * level.ratio / tasks * 100) + "%";
+                        String percentageText = App.PERCENTAGE_FORMAT.format(getTasks(level).get(actualTask - 1).getPercentage()) + "%";
 
                         // Position für taskText (oben auf dem Balken)
                         int textX = startX + i * taskLength - taskLength / 2;

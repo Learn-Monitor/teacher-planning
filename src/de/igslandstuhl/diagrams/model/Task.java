@@ -2,6 +2,7 @@ package de.igslandstuhl.diagrams.model;
 
 import java.util.logging.Logger;
 
+import de.igslandstuhl.diagrams.App;
 import de.igslandstuhl.diagrams.model.Topic.Level;
 
 public class Task {
@@ -27,9 +28,14 @@ public class Task {
         return level;
     }
 
+    public double getPercentage() {
+        int totalTasks = topic.getTasks(level).size();
+        return level.getRatio() / totalTasks * topic.getRatio() * 100;
+    }
+
     @Override
     public String toString() {
-        return topic.getNumber() + "." + level.getNumber() + "." + (topic.getTasks(level).indexOf(this) + 1) + ": " + name;
+        return topic.getNumber() + "." + level.getNumber() + "." + (topic.getTasks(level).indexOf(this) + 1) + ": " + name + " - " + App.PERCENTAGE_FORMAT.format(getPercentage()) + "%";
     }
 
     public String serialize() {
