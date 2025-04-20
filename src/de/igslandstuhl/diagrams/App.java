@@ -21,6 +21,10 @@ import de.igslandstuhl.diagrams.gui.list.TopicListPanel;
 import de.igslandstuhl.diagrams.model.Topic;
 
 public class App extends JFrame {
+    public static final String TOPIC_DELIMITER = "\n";
+    public static final String TITLE_DELIMITER = "¶";
+    public static final String TASK_TITLE_DELIMITER = "\\|";
+    public static final String TASK_DELIMITER = "¤";
     public static final DecimalFormat TOPIC_PERCENTAGE_FORMAT = new DecimalFormat("##");
     public static final DecimalFormat PERCENTAGE_FORMAT = new DecimalFormat("##.##");
     public static final FileNameExtensionFilter LPT_FILTER = new FileNameExtensionFilter("Lehrerplanungstool", "lpt");

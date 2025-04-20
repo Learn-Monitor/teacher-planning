@@ -18,6 +18,7 @@ public class TopicPanel extends JPanel {
     public Topic getTopic() {
         return topic;
     }
+    private final JLabel label;
     private final TopicLevelPanel level1Panel;
     private final TopicLevelPanel level2Panel;
     private final TopicLevelPanel level3Panel;
@@ -33,8 +34,9 @@ public class TopicPanel extends JPanel {
         JPanel bar = new JPanel();
         bar.setLayout(new BoxLayout(bar, BoxLayout.LINE_AXIS));
 
-        JLabel label = new JLabel(topic.toString());
+        label = new JLabel(wrapLabelText(topic.toString(), 100));
         label.setFont(new Font("Calibri Light", Font.PLAIN, 19));
+        label.setMaximumSize(new Dimension(getMaximumSize().width * 2 / 3, topic.getName().length() * 10));
 
         JButton editButton = new JButton("✎");
         editButton.addActionListener(e -> renameTopic(label));
@@ -68,12 +70,16 @@ public class TopicPanel extends JPanel {
         add(level3Panel);
     }
 
+    private String wrapLabelText(String text, int width) {
+        return "<html><div style='width:" + width + "px'>" + text + "</div></html>";
+    }
+
     private void renameTopic(JLabel label) {
         logger.info("Renaming...");
         String newName = JOptionPane.showInputDialog("Name:", topic.getName());
         if (newName != null && !newName.trim().isEmpty()) {
             topic.setName(newName.trim());
-            label.setText(newName.trim());
+            label.setText(wrapLabelText(newName.trim(), getMinimumSize().width * 2 / 3));
         }
     }
 
@@ -108,8 +114,9 @@ public class TopicPanel extends JPanel {
                         + level2Panel.getPreferredSize().height 
                         + level3Panel.getPreferredSize().height + 60;
 
-        setPreferredSize(new Dimension(300, panelHeight));
-        setMaximumSize(new Dimension(300, panelHeight));
+        setPreferredSize(new Dimension(getPreferredSize().width, panelHeight));
+        setMaximumSize(new Dimension(getMaximumSize().width, panelHeight));
+        setMinimumSize(new Dimension(getMinimumSize().width, panelHeight));
 
         super.paintComponent(g);
     }

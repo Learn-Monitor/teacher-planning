@@ -209,7 +209,7 @@ public class Topic {
         logger.fine("Serializing Topic " + name);
         StringBuilder builder = new StringBuilder();
         builder.append(name);
-        builder.append(",");
+        builder.append(";");
         builder.append(App.PERCENTAGE_FORMAT.format(ratio).replace(",", "."));
         builder.append(":");
         Consumer<Task> appendTask = (t) -> {builder.append(t.serialize());builder.append(",");};
@@ -221,16 +221,16 @@ public class Topic {
 
     public static Topic fromSerialized(String serialized) {
         logger.fine("Loading topic from String: " + serialized);
-        String[] parts = serialized.split(":");
+        String[] parts = serialized.split(App.TITLE_DELIMITER);
 
-        String[] generalInfo = parts[0].split(",");
+        String[] generalInfo = parts[0].split(App.TASK_DELIMITER);
         String name = generalInfo[0];
         double ratio = Double.parseDouble(generalInfo[1]);
 
         Topic topic = new Topic(name, State.get().getTopics().size() + 1, ratio);
 
         if (parts.length > 1) {
-            String[] tasks = parts[1].split(",");
+            String[] tasks = parts[1].split(App.TASK_DELIMITER);
             List<Task> taskList = new ArrayList<>();
             for (String s : tasks) {
                 if (s != "") {
@@ -259,6 +259,6 @@ public class Topic {
 
     @Override
     public String toString() {
-        return number + name;
+        return number + ": " + name;
     }
 }

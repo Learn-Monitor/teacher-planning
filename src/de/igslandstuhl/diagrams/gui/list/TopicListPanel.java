@@ -51,6 +51,7 @@ public class TopicListPanel extends JPanel {
 
         panels.forEach(p -> {
             p.setAlignmentX(CENTER_ALIGNMENT);
+            p.setMinimumSize(new Dimension(getPreferredSize().width, 100));
             contents.add(p);
         });
 

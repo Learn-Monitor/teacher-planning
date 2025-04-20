@@ -44,7 +44,7 @@ public class Task {
     }
     public static Task fromSerialized(Topic topic, String serialized) {
         logger.finest("Loading task from String " + serialized);
-        String[] parts = serialized.split("\\|");
+        String[] parts = serialized.split(App.TASK_TITLE_DELIMITER);
         String name = parts[0];
         Level level = Level.ofNumber(Integer.parseInt(parts[1]));
         return new Task(topic, name, level);

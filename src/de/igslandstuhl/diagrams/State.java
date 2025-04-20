@@ -21,10 +21,14 @@ public class State {
 
     public void adjustRatios() {
         logger.info("Adjusting topic ratios...");
-        double everythingButLast = 0;
-        for (int i = 0; i < topics.size() - 1; i++) {
-            everythingButLast += topics.get(i).getRatio();
+        if (topics.size() > 0){
+            double everythingButLast = 0;
+            for (int i = 0; i < topics.size() - 1; i++) {
+                everythingButLast += topics.get(i).getRatio();
+            }
+            topics.getLast().setRatio(1 - everythingButLast);
+        } else {
+            logger.info("No topics found");
         }
-        topics.getLast().setRatio(1 - everythingButLast);
     }
 }
