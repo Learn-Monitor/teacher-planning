@@ -41,7 +41,7 @@ public class TopicListPanel extends JPanel {
         this.panels = new ArrayList<>();
 
         logger.fine("Adding topics...");
-        topics.forEach(t -> panels.add(new TopicPanel(toplevelFrame, t)));
+        topics.forEach(t -> panels.add(new TopicPanel(toplevelFrame, t, getMaximumSize().width - 5)));
 
         // Inhaltspanel mit vertikalem Layout
         contents = new JPanel();
@@ -56,7 +56,7 @@ public class TopicListPanel extends JPanel {
         });
 
         // ScrollPane für die Inhalte
-        scrollPane = new JScrollPane(contents);
+        scrollPane = new JScrollPane(contents, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         add(scrollPane, BorderLayout.CENTER);
 
         logger.fine("Setting max size to (400,700)");
@@ -89,7 +89,7 @@ public class TopicListPanel extends JPanel {
         if (newTopic == null) return; // Falls abgebrochen wurde
 
         topics.add(newTopic);
-        TopicPanel panel = new TopicPanel(toplevelFrame, newTopic);
+        TopicPanel panel = new TopicPanel(toplevelFrame, newTopic, getMaximumSize().width - 10);
         panel.setAlignmentX(CENTER_ALIGNMENT);
         panels.add(panel);
         contents.add(panel);
@@ -124,7 +124,7 @@ public class TopicListPanel extends JPanel {
         } else if (!topics.isEmpty() && panels.isEmpty()) {
             logger.info("Adding new topics to panel...");
             topics.forEach((t) -> {
-                TopicPanel panel = new TopicPanel(toplevelFrame, t);
+                TopicPanel panel = new TopicPanel(toplevelFrame, t, getMaximumSize().width - 5);
                 panel.setAlignmentX(CENTER_ALIGNMENT);
                 panels.add(panel);
                 contents.add(panel);

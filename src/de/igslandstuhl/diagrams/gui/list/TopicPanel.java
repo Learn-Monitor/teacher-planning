@@ -22,11 +22,13 @@ public class TopicPanel extends JPanel {
     private final TopicLevelPanel level1Panel;
     private final TopicLevelPanel level2Panel;
     private final TopicLevelPanel level3Panel;
+    private final int maxSize;
 
-    public TopicPanel(JFrame toplevelFrame, Topic topic) {
+    public TopicPanel(JFrame toplevelFrame, Topic topic, int maxSize) {
         logger.info("Creating new TopicPanel...");
         this.toplevelFrame = toplevelFrame;
         this.topic = topic;
+        this.maxSize = maxSize;
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
@@ -34,9 +36,9 @@ public class TopicPanel extends JPanel {
         JPanel bar = new JPanel();
         bar.setLayout(new BoxLayout(bar, BoxLayout.LINE_AXIS));
 
-        label = new JLabel(wrapLabelText(topic.toString(), 100));
+        label = new JLabel("Platzhalter");
         label.setFont(new Font("Calibri Light", Font.PLAIN, 19));
-        label.setMaximumSize(new Dimension(getMaximumSize().width * 2 / 3, topic.getName().length() * 10));
+        label.setMaximumSize(new Dimension(getMaximumSize().width / 2, Math.max(topic.getName().length() * 10, 20)));
 
         JButton editButton = new JButton("✎");
         editButton.addActionListener(e -> renameTopic(label));
@@ -70,8 +72,26 @@ public class TopicPanel extends JPanel {
         add(level3Panel);
     }
 
+    private String splitWordIfNeeded(String word, int maxWidth) {
+        if (getGraphics().getFontMetrics().stringWidth(word) > maxWidth) {
+            String start = word.substring(0, 10);
+            String rest = splitWordIfNeeded(word.substring(10), maxWidth);
+            return start + " " + rest;
+        } else {
+            return word;
+        }
+    }
+    private String splitWordsIfNeeded(String text, int maxWidth) {
+        StringBuilder result = new StringBuilder();
+        for (String word : text.split("\\s")) {
+            result.append(splitWordIfNeeded(word, maxWidth));
+            result.append(" ");
+        }
+        return result.toString();
+    }
+
     private String wrapLabelText(String text, int width) {
-        return "<html><div style='width:" + width + "px'>" + text + "</div></html>";
+        return "<html><div style='width:" + width + "px'>" + splitWordsIfNeeded(text, width) + "</div></html>";
     }
 
     private void renameTopic(JLabel label) {
@@ -115,8 +135,11 @@ public class TopicPanel extends JPanel {
                         + level3Panel.getPreferredSize().height + 60;
 
         setPreferredSize(new Dimension(getPreferredSize().width, panelHeight));
-        setMaximumSize(new Dimension(getMaximumSize().width, panelHeight));
-        setMinimumSize(new Dimension(getMinimumSize().width, panelHeight));
+        setMaximumSize(new Dimension(maxSize, panelHeight));
+        setMinimumSize(new Dimension(maxSize, panelHeight));
+
+        label.setMaximumSize(getMaximumSize());
+        label.setText(wrapLabelText(topic.toString(), maxSize * 2 / 5));
 
         super.paintComponent(g);
     }
@@ -130,7 +153,7 @@ public class TopicPanel extends JPanel {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Thema");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setContentPane(new TopicPanel(frame, new Topic("Brüche", 0, 1)));
+            frame.setContentPane(new TopicPanel(frame, new Topic("Brüche", 0, 1), 200));
             frame.setSize(300, 400);
             frame.setVisible(true);
         });
