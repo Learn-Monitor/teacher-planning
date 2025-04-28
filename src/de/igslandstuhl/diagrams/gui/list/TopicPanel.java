@@ -99,7 +99,7 @@ public class TopicPanel extends JPanel {
         String newName = JOptionPane.showInputDialog("Name:", topic.getName());
         if (newName != null && !newName.trim().isEmpty()) {
             topic.setName(newName.trim());
-            label.setText(wrapLabelText(newName.trim(), getMinimumSize().width * 2 / 3));
+            label.setText(wrapLabelText(topic.toString(), getMinimumSize().width * 2 / 3));
         }
     }
 
@@ -118,10 +118,13 @@ public class TopicPanel extends JPanel {
         if (newIndex >= 0 && newIndex < State.get().getTopics().size()) {
             State.get().getTopics().remove(topic);
             State.get().getTopics().add(newIndex, topic);
+            label.setText(topic.toString());
 
             Container parent = getParent();
             parent.remove(this);
             parent.add(this, newIndex + 1);
+            this.revalidate();
+            this.repaint();
             toplevelFrame.revalidate();
             toplevelFrame.repaint();
         }

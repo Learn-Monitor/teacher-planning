@@ -78,9 +78,8 @@ public class Topic {
         this.ratio = ratio;
     }
 
-    private final int number;
     public int getNumber() {
-        return number;
+        return State.get().getTopics().indexOf(this) + 1;
     }
 
     private String name;
@@ -95,7 +94,6 @@ public class Topic {
         logger.info("Creating new topic " + name + "...");
         this.name = name;
         this.ratio = ratio;
-        this.number = number;
     }
 
     public double getRatio() {
@@ -158,7 +156,7 @@ public class Topic {
                     g.drawLine(startX + i * taskLength, startY, startX + i * taskLength, startY + height);
     
                     if (i > 0) {
-                        String taskText = this.number + "." + level.getNumber() + "." + actualTask;
+                        String taskText = this.getNumber() + "." + level.getNumber() + "." + actualTask;
                         String percentageText = App.PERCENTAGE_FORMAT.format(getTasks(level).get(actualTask - 1).getPercentage()) + "%";
 
                         // Position für taskText (oben auf dem Balken)
@@ -259,6 +257,6 @@ public class Topic {
 
     @Override
     public String toString() {
-        return number + ": " + name;
+        return getNumber() + ": " + name;
     }
 }
