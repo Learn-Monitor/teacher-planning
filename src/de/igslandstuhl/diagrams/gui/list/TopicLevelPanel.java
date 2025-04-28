@@ -44,13 +44,19 @@ public class TopicLevelPanel extends JPanel {
         JButton addTask = new JButton("+");
         JButton editTask = new JButton("✎");
         JButton removeTask = new JButton("-");
+        JButton moveTaskUp = new JButton("↑");
+        JButton moveTaskDown = new JButton("↓");
         addTask.addActionListener(this::addNewTask);
         editTask.addActionListener(this::editSelectedTask);
         removeTask.addActionListener(this::removeSelectedTasks);
+        moveTaskUp.addActionListener(e -> moveSelectedTask(-1));
+        moveTaskDown.addActionListener(e -> moveSelectedTask(1));
 
         titlePanel.add(addTask);
         titlePanel.add(editTask);
         titlePanel.add(removeTask);
+        titlePanel.add(moveTaskUp);
+        titlePanel.add(moveTaskDown);
 
         add(titlePanel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
@@ -68,9 +74,9 @@ public class TopicLevelPanel extends JPanel {
         toplevelFrame.setSize(toplevelDimension);
     }
 
-    private Task showTaskDialog() {
+    private Task showTaskDialog(String init) {
         logger.fine("Showing task dialog...");
-        String name = JOptionPane.showInputDialog("Name:");
+        String name = JOptionPane.showInputDialog("Name:", init);
         if (name != null) {
             return new Task(topic, name, level);
         } else {
@@ -82,11 +88,12 @@ public class TopicLevelPanel extends JPanel {
     public void addNewTask(ActionEvent e) {
         logger.info("Adding new Task...");
         try {
-            Task newTask = showTaskDialog();
+            Task newTask = showTaskDialog("");
             int index = list.getSelectedIndex() == -1 ? tasks.size() : list.getSelectedIndex();
             topic.getTasks(level).add(index, newTask);
             tasks.add(index, newTask);
             updateScrollPaneSize();
+            list.setSelectedValue(null, false);
         } catch (IllegalStateException exc) {
             // Cancel wurde gedrückt
         }
@@ -98,7 +105,7 @@ public class TopicLevelPanel extends JPanel {
             int selectedIndex = list.getSelectedIndex();
             if (selectedIndex < 0) return;
 
-            Task newTask = showTaskDialog();
+            Task newTask = showTaskDialog(list.getSelectedValue().getName());
             topic.getTasks(level).set(selectedIndex, newTask);
             tasks.set(selectedIndex, newTask);
         } catch (IllegalStateException exc) {
@@ -114,6 +121,18 @@ public class TopicLevelPanel extends JPanel {
             topic.getTasks(level).remove(t);
         }
         updateScrollPaneSize();
+    }
+
+    private void moveSelectedTask(int amount) {
+        int selectedIndex = list.getSelectedIndex();
+        if (tasks.size() > 1 && (selectedIndex != 0 || amount > 0) && (selectedIndex < tasks.size() - 1 || amount < 0)){
+            Task selectedTask = tasks.remove(selectedIndex);
+            tasks.insertElementAt(selectedTask, selectedIndex + amount);
+            java.util.List<Task> internList = topic.getTasks(level);
+            internList.remove(selectedTask);
+            internList.add(selectedIndex + amount, selectedTask);
+            list.setSelectedValue(selectedTask, true);
+        }
     }
 
     public static void main(String[] args) {

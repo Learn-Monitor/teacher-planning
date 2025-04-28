@@ -1,6 +1,6 @@
 [Setup]
 AppName=Lehrerplanungstool
-AppVersion=1.0
+AppVersion=1.1
 DefaultDirName={pf}\IGS-Landstuhl\Lehrerplanungstool
 DefaultGroupName=IGS-Landstuhl
 OutputDir=.
@@ -9,7 +9,7 @@ Compression=lzma
 SolidCompression=yes
 
 [Files]
-Source: "Lehrerplanungstool-v1.0.jar"; DestDir: "{app}"
+Source: "Lehrerplanungstool-v1.1.jar"; DestDir: "{app}"
 Source: "jre\*"; DestDir: "{app}\jre"; Flags: recursesubdirs createallsubdirs
 Source: "start.bat"; DestDir: "{app}"; Flags: ignoreversion
 
