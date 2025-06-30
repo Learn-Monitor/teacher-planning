@@ -14,19 +14,24 @@ import de.igslandstuhl.diagrams.App;
 import de.igslandstuhl.diagrams.State;
 
 public class Topic {
+    private static Color colorFromHex(String hexCode) {
+        return new Color(Integer.valueOf(hexCode.substring(1,3), 16), Integer.valueOf(hexCode.substring(3,5), 16), Integer.valueOf(hexCode.substring(5, 7), 16));
+    }
     public enum Level {
-        LEVEL1(1, 0.45, Color.YELLOW),
-        LEVEL2(2, 0.35, Color.BLUE),
-        LEVEL3(3, 0.20, Color.RED)
+        LEVEL1(1, 0.45, colorFromHex("#D2B48C"), "Wanderer"),
+        LEVEL2(2, 0.35, colorFromHex("#1E90FF"), "Bergsteiger"),
+        LEVEL3(3, 0.20, colorFromHex("#FFD700"), "Gipfelstürmer")
         ;
         private final int number;
         private final double ratio;
         private final Color color;
+        private final String name;
 
-        Level(int number, double ratio, Color color) {
+        Level(int number, double ratio, Color color, String name) {
             this.number = number;
             this.ratio = ratio;
             this.color = color;
+            this.name = name;
         }
 
         public int getNumber() {
@@ -52,16 +57,7 @@ public class Topic {
 
         @Override
         public String toString() {
-            switch (this) {
-                case LEVEL1:
-                    return "Level 1";
-                case LEVEL2:
-                    return "Level 2";
-                case LEVEL3:
-                    return "Level 3";
-                default:
-                    throw new IllegalStateException();
-            }
+            return name;
         }
     }
     private static final Logger logger = Logger.getLogger("App/Topic");
@@ -207,10 +203,10 @@ public class Topic {
         logger.fine("Serializing Topic " + name);
         StringBuilder builder = new StringBuilder();
         builder.append(name);
-        builder.append(";");
+        builder.append(App.TASK_DELIMITER);
         builder.append(App.PERCENTAGE_FORMAT.format(ratio).replace(",", "."));
-        builder.append(":");
-        Consumer<Task> appendTask = (t) -> {builder.append(t.serialize());builder.append(",");};
+        builder.append(App.TITLE_DELIMITER);
+        Consumer<Task> appendTask = (t) -> {builder.append(t.serialize());builder.append(App.TASK_DELIMITER);};
         tasksLevel1.forEach(appendTask);
         tasksLevel2.forEach(appendTask);
         tasksLevel3.forEach(appendTask);
@@ -221,20 +217,44 @@ public class Topic {
         logger.fine("Loading topic from String: " + serialized);
         String[] parts = serialized.split(App.TITLE_DELIMITER);
 
+        logger.finer("Splitting topic string into parts: " + parts.length);
+        logger.finer("Reading general info from part 0: " + parts[0]);
         String[] generalInfo = parts[0].split(App.TASK_DELIMITER);
+        if (generalInfo.length != 2) {
+            throw new SerializationException("Topic is not serialized correctly: '" + serialized + "'. Expected format: 'name" + App.TASK_DELIMITER + "ratio'");
+        }
         String name = generalInfo[0];
+        logger.finest("Topic name: " + name);
+        if (name.isEmpty()) {
+            throw new SerializationException("Topic name is empty in serialized string: '" + serialized + "'");
+        }
         double ratio = Double.parseDouble(generalInfo[1]);
+        logger.finest("Topic ratio: " + ratio);
+        if (ratio <= 0 || ratio > 1) {
+            throw new SerializationException("Topic ratio must be greater than 0 and lower or equal to 1, but was: " + ratio + " in serialized string: '" + serialized + "'");
+        }
 
+        logger.finer("Creating new Topic object with name: " + name + ", ratio: " + ratio);
         Topic topic = new Topic(name, State.get().getTopics().size() + 1, ratio);
 
         if (parts.length > 1) {
+            logger.finer("Reading tasks from part 1: " + parts[1]);
             String[] tasks = parts[1].split(App.TASK_DELIMITER);
+
+            logger.finer("Found " + tasks.length + " tasks in topic " + name);
+
             List<Task> taskList = new ArrayList<>();
             for (String s : tasks) {
                 if (s != "") {
                     taskList.add(Task.fromSerialized(topic, s));
                 }
             }
+
+            logger.finer("Adding " + taskList.size() + " tasks to topic " + name);
+            if (taskList.isEmpty()) {
+                logger.warning("No tasks found for topic " + name + ". If the topic is intended to have no tasks, you can ignore this warning.");
+            }
+
             for (Task task : taskList) {
                 switch (task.getLevel()) {
                     case LEVEL1:
@@ -247,9 +267,11 @@ public class Topic {
                         topic.tasksLevel3.add(task);
                         break;
                     default:
-                        throw new IllegalArgumentException("String is not serialized correctly");
+                        throw new IllegalStateException("Unknown task level: " + task.getLevel());
                 }
             }
+        } else {
+            logger.warning("No task list found for topic " + name + ". This is probably an error in the serialization.");
         }
 
         return topic;
