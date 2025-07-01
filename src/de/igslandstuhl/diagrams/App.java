@@ -9,9 +9,20 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.text.DecimalFormat;
+import java.util.Locale;
+import java.util.logging.ConsoleHandler;
+import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -29,10 +40,53 @@ public class App extends JFrame {
     public static final DecimalFormat PERCENTAGE_FORMAT = new DecimalFormat("##.##");
     public static final FileNameExtensionFilter LPT_FILTER = new FileNameExtensionFilter("Lehrerplanungstool", "lpt");
     private static final Logger logger = Logger.getLogger("App");
+    private static final String LOG_DIR_NAME = "_lpt_logs";
+    private static String logFilePath;
+
+    // Logger setup
+    static {
+        try {
+            // Create logs directory in user home
+            String userHome = System.getProperty("user.home");
+            Path logDir = Paths.get(userHome, LOG_DIR_NAME);
+            if (!Files.exists(logDir)) {
+                Files.createDirectories(logDir);
+            }
+            // Create a new log file for each session with timestamp
+            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+            logFilePath = logDir.resolve("app_" + timestamp + ".log").toString();
+
+            // Remove default handlers
+            Logger rootLogger = Logger.getLogger("");
+            for (java.util.logging.Handler h : rootLogger.getHandlers()) {
+                rootLogger.removeHandler(h);
+            }
+            // File handler for all log levels
+            FileHandler fh = new FileHandler(logFilePath, false); // false = overwrite each session
+            fh.setFormatter(new SimpleFormatter());
+            fh.setLevel(Level.ALL);
+            rootLogger.addHandler(fh);
+            // Console handler for all log levels
+            ConsoleHandler ch = new ConsoleHandler();
+            ch.setFormatter(new SimpleFormatter());
+            ch.setLevel(Level.ALL);
+            rootLogger.addHandler(ch);
+            rootLogger.setLevel(Level.ALL);
+            rootLogger.setUseParentHandlers(false);
+        } catch (IOException e) {
+            System.err.println("Could not set up file logging: " + e);
+        }
+        // Restrict Swing loggers to INFO and higher because they are too verbose
+        Logger.getLogger("javax.swing").setLevel(Level.INFO);
+        Logger.getLogger("javax.swing.plaf").setLevel(Level.INFO);
+        Logger.getLogger("javax.swing.event").setLevel(Level.INFO);
+        Logger.getLogger("sun.awt").setLevel(Level.INFO);
+        Logger.getLogger("java.awt").setLevel(Level.INFO);
+    }
     private final TopicListPanel topicListPanel = new TopicListPanel(this, State.get().getTopics());
     public App() {
         super("Grafiken");
-        this.setDefaultCloseOperation(EXIT_ON_CLOSE);
+        this.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE); // Change from EXIT_ON_CLOSE
 
         logger.info("Creating menu bar...");
         JMenuBar menuBar = new JMenuBar();
@@ -57,6 +111,50 @@ public class App extends JFrame {
         add(topicListPanel, BorderLayout.EAST);
         pack();
         setSize(new Dimension(1500, getHeight()));
+
+        // Add window listener to prompt for save on close
+        this.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                int option = JOptionPane.showConfirmDialog(
+                    App.this,
+                    "Möchten Sie das aktuelle Projekt vor dem Beenden speichern?",
+                    "Beenden bestätigen",
+                    JOptionPane.YES_NO_CANCEL_OPTION
+                );
+                if (option == JOptionPane.YES_OPTION) {
+                    if (saveFile(null)) {
+                        System.exit(0);
+                    } else {
+                        logger.warning("Save cancelled, not exiting.");
+                        // Open a dialog to show the log file
+                        JOptionPane.showMessageDialog(App.this, "Fehler beim Speichern. Bitte überprüfen Sie die Logdatei für Details. Melden Sie sich an Ihren Administrator.", "Fehler", JOptionPane.ERROR_MESSAGE);
+                        showLogFileDialog("Fehlerprotokoll");
+                    }
+                } else if (option == JOptionPane.NO_OPTION) {
+                    System.exit(0);
+                }
+                // CANCEL or close dialog: do nothing
+            }
+        });
+    }
+
+    private void showLogFileDialog(String message) {
+        try {
+            StringBuilder logContent = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(new FileReader(logFilePath))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    logContent.append(line).append("\n");
+                }
+            }
+            JTextArea textArea = new JTextArea(logContent.toString(), 30, 80);
+            textArea.setEditable(false);
+            JScrollPane scrollPane = new JScrollPane(textArea);
+            JOptionPane.showMessageDialog(this, scrollPane, message + "(" + logFilePath + ")", JOptionPane.ERROR_MESSAGE);
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Fehler beim Lesen der Logdatei: " + ex, "Logdatei konnte nicht angezeigt werden", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private boolean writeFile(File file) {
@@ -72,17 +170,20 @@ public class App extends JFrame {
             }
             return true;
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Fehler beim Schreiben der Datei: " + e.getCause() + " (vermutlich hast du keinen Zugriff auf den Ordner, in den du die Datei schieben willst)", "Datei konnte nicht beschrieben werden", JOptionPane.ERROR_MESSAGE);
             logger.warning("Exception during File writing: " + e);
-            e.printStackTrace();
+            logException(e);
+            JOptionPane.showMessageDialog(this, "Fehler beim Schreiben der Datei: " + e.getCause() + " (vermutlich hast du keinen Zugriff auf den Ordner, in den du die Datei schieben willst)", "Datei konnte nicht beschrieben werden", JOptionPane.ERROR_MESSAGE);
+            showLogFileDialog("Fehlerprotokoll");
             return false;
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Unbekannter Fehler: " + e + " (Dies ist vermutlich ein Programmfehler, bitte melden)", "Datei konnte nicht beschrieben werden", JOptionPane.ERROR_MESSAGE);
             logger.severe("Exception during File writing: " + e);
-            e.printStackTrace();
+            logException(e);
+            JOptionPane.showMessageDialog(this, "Unbekannter Fehler: " + e + " (Dies ist vermutlich ein Programmfehler, bitte melden)", "Datei konnte nicht beschrieben werden", JOptionPane.ERROR_MESSAGE);
+            showLogFileDialog("Fehlerprotokoll");
             return false;
         }
     }
+
     private boolean readFile(File file) {
         System.out.println("Reading file...");
         try (BufferedReader in = new BufferedReader(new FileReader(file))) {
@@ -104,22 +205,32 @@ public class App extends JFrame {
             repaint();
             return true;
         } catch (FileNotFoundException e) {
-            JOptionPane.showMessageDialog(this, "Datei nicht gefunden: " + file, "Datei konnte nicht beschrieben werden", JOptionPane.ERROR_MESSAGE);
             logger.warning("Exception opening File " + file + ": " + e);
-            e.printStackTrace();
+            logException(e);
+            JOptionPane.showMessageDialog(this, "Datei nicht gefunden: " + file, "Datei konnte nicht beschrieben werden", JOptionPane.ERROR_MESSAGE);
+            showLogFileDialog("Fehlerprotokoll");
             return false;
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Fehler beim Schreiben der Datei: " + e.getCause() + " (vermutlich hast du keinen Zugriff auf die Datei)", "Datei konnte nicht beschrieben werden", JOptionPane.ERROR_MESSAGE);
             logger.warning("Exception opening File " + file + ": " + e);
-            e.printStackTrace();
+            logException(e);
+            JOptionPane.showMessageDialog(this, "Fehler beim Schreiben der Datei: " + e.getCause() + " (vermutlich hast du keinen Zugriff auf die Datei)", "Datei konnte nicht beschrieben werden", JOptionPane.ERROR_MESSAGE);
+            showLogFileDialog("Fehlerprotokoll");
             return false;
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Fehler beim einlesen: " + e + " (Dies ist vermutlich ein Programmfehler, bitte melden)", "Datei konnte nicht beschrieben werden", JOptionPane.ERROR_MESSAGE);
             logger.severe("Exception opening File " + file + ": " + e);
-            e.printStackTrace();
+            logException(e);
+            JOptionPane.showMessageDialog(this, "Fehler beim einlesen: " + e + " (Dies ist vermutlich ein Programmfehler, bitte melden)", "Datei konnte nicht beschrieben werden", JOptionPane.ERROR_MESSAGE);
+            showLogFileDialog("Fehlerprotokoll");
             return false;
         }
     }
+
+    private void logException(Exception e) {
+        StringWriter sw = new StringWriter();
+        e.printStackTrace(new PrintWriter(sw));
+        logger.severe(sw.toString());
+    }
+
     private boolean saveFile(ActionEvent e) {
         logger.info("Saving...");
         JFileChooser fileChooser = new JFileChooser();
@@ -185,6 +296,7 @@ public class App extends JFrame {
     }
 
     public static void main(String[] args) throws IOException {
+        Locale.setDefault(Locale.ENGLISH); // Force English locale for logging and formatting
         App app = null;
         try {
             logger.setLevel(Level.ALL);
@@ -194,9 +306,14 @@ public class App extends JFrame {
             app.setVisible(true);
         } catch (Exception e) {
             logger.severe("Uncaught exception: " + e);
-            e.printStackTrace();
+            StringWriter sw = new StringWriter();
+            e.printStackTrace(new PrintWriter(sw));
+            logger.severe(sw.toString());
             try {
-                app.setVisible(false);
+                if (app != null) {
+                    app.showLogFileDialog("Fehlerprotokoll");
+                    app.setVisible(false);
+                }
             } catch (NullPointerException e1) {}
             System.out.println("Fatal Error");
             System.out.println("Enter drücken um Programm zu beenden...");

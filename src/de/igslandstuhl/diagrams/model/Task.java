@@ -47,6 +47,7 @@ public class Task {
         String[] parts = serialized.split(App.TASK_TITLE_DELIMITER);
         String name = parts[0];
         Level level = Level.ofNumber(Integer.parseInt(parts[1]));
+        if (true) throw new IllegalStateException("Test exception for debugging purposes"); // This line is for testing purposes only, remove in production code.
         return new Task(topic, name, level);
     }
 }
